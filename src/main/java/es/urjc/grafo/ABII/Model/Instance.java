@@ -2,157 +2,104 @@ package es.urjc.grafo.ABII.Model;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.util.*;
+import java.util.Scanner;
 
+/**
+ * Representa una instancia del problema.
+ * Contiene la matriz de tiempos de procesamiento de cada tótem en cada humano.
+ * El archivo de instancia debe tener el siguiente formato:
+ * - Primera línea: número de tótems y número de humanos.
+ * - Siguientes líneas: para cada tótem, los tiempos de procesamiento de cada humano.
+ */
 public class Instance {
-
-    private Map<Integer, Double[]> coordinates;
-    private Set<Integer> chargeStations;
-    private int numberOfVehicles;
-    private Map<Integer, Double> customersDemand;
-    private double batteryCapacity;
-    private double carryingCapacity;
-    private double h;
-    private double optimumValue;
+    private String name;
+    private int numberOfTotems;
+    private int numberOfHumans;
+    private int[][] processingTimes; // processingTimes[totem][human]
 
     /**
-     * Reads the file line by line
-     * @param filePath
+     * Lee un archivo de instancia y parsea su contenido para el problema.
+     * @param filePath Ruta al archivo de instancia.
      */
     public Instance(String filePath) {
-        File instance = new File(filePath);
+        File file = new File(filePath);
         try {
-            Scanner scanner = new Scanner(instance);
-            // Optimum value
+            this.name = file.getName();
+            Scanner scanner = new Scanner(file);
+            // Read first line
             if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                optimumValue = Double.parseDouble(splitLine[1]);
+                String[] firstLine = scanner.nextLine().trim().split("\\s+");
+                // For new problem: number of totems and number of humans
+                numberOfTotems = Integer.parseInt(firstLine[0]);
+                numberOfHumans = Integer.parseInt(firstLine[1]);
+                processingTimes = new int[numberOfTotems][numberOfHumans];
             }
-            // Number of vehicles
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                numberOfVehicles = Integer.parseInt(splitLine[1]);
-            }
-            // Dimension
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                customersDemand = new HashMap<>(Integer.parseInt(splitLine[1]));
-            }
-            // Charge stations
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                chargeStations = new HashSet<>(Integer.parseInt(splitLine[1]));
-                coordinates = new HashMap<>(customersDemand.size() + Integer.parseInt(splitLine[1]));
-            }
-            // Vehicle capacity
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                carryingCapacity = Double.parseDouble(splitLine[1]);
-            }
-            // Vehicle battery
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                batteryCapacity = Double.parseDouble(splitLine[1]);
-            }
-            // h
-            if (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                h = Double.parseDouble(splitLine[1]);
-            }
-            // Coordinates start
-            if (scanner.hasNextLine()) {
-                scanner.nextLine();
-            }
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                if (line.equals("SECCION_DEMANDA")) {
-                    break;
+            // Read processing times for each totem
+            int totemIdx = 0;
+            while (scanner.hasNextLine() && totemIdx < numberOfTotems) {
+                String line = scanner.nextLine().trim();
+                if (line.isEmpty()) continue;
+                String[] parts = line.split("\\s+");
+                // Each line: for a totem, times for each human
+                for (int h = 0; h < numberOfHumans; h++) {
+                    processingTimes[totemIdx][h] = Integer.parseInt(parts[2 * h + 1]);
                 }
-                String[] splitLine = line.split(" ");
-                int id = Integer.parseInt(splitLine[0]);
-                double firstCoordinate = Integer.parseInt(splitLine[1]);
-                double secondCoordinate = Double.parseDouble(splitLine[2]);
-                this.coordinates.put(id, new Double[]{firstCoordinate, secondCoordinate});
+                totemIdx++;
             }
-            // Demand
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                if (line.equals("ID_NODOS_ESTACIONES_CARGA")) {
-                    break;
-                }
-                String[] splitLine = line.split(" ");
-                int id = Integer.parseInt(splitLine[0]);
-                double demand = Integer.parseInt(splitLine[1]);
-                this.customersDemand.put(id, demand);
-            }
-            // Charge stations
-            while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                String[] splitLine = line.split(" ");
-                int id = Integer.parseInt(splitLine[0]);
-                this.chargeStations.add(id);
-            }
-            chargeStations.add(1);
+            scanner.close();
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         }
     }
 
-    public double getOptimumValue() {
-        return optimumValue;
+    /**
+     * Constructor alternativo para crear una instancia directamente desde una matriz de tiempos (para tests).
+     * @param name Nombre de la instancia.
+     * @param processingTimes Matriz [tótem][humano] de tiempos de procesamiento.
+     */
+    public Instance(String name, int[][] processingTimes) {
+        this.name = name;
+        this.numberOfTotems = processingTimes.length;
+        this.numberOfHumans = processingTimes[0].length;
+        this.processingTimes = processingTimes;
     }
 
-    public double getH() {
-        return h;
+    /**
+     * Devuelve el nombre de la instancia (nombre del archivo).
+     */
+    public String getName() {
+        return name;
     }
 
-    public double getCarryingCapacity() {
-        return carryingCapacity;
+    /**
+     * Devuelve el número de tótems.
+     */
+    public int getNumberOfTotems() {
+        return numberOfTotems;
     }
 
-    public double getBatteryCapacity() {
-        return batteryCapacity;
+    /**
+     * Devuelve el número de humanos.
+     */
+    public int getNumberOfHumans() {
+        return numberOfHumans;
     }
 
-    public int getNumberOfVehicles() {
-        return numberOfVehicles;
+    /**
+     * Devuelve el tiempo de procesamiento de un tótem en un humano.
+     * @param totem Índice del tótem.
+     * @param human Índice del humano.
+     * @return Tiempo de procesamiento.
+     */
+    public int getProcessingTime(int totem, int human) {
+        return processingTimes[totem][human];
     }
 
-    public Set<Integer> getChargeStations() {
-        return chargeStations;
+    /**
+     * Devuelve la matriz de tiempos de procesamiento.
+     * @return Matriz [tótem][humano] de tiempos.
+     */
+    public int[][] getProcessingTimes() {
+        return processingTimes;
     }
-
-    public Double[] getCoordinates(int id) {
-        return coordinates.get(id);
-    }
-
-    public double getDemand(int id) {
-        return customersDemand.get(id);
-    }
-
-    public int getNumberOfCustomers() {
-        return customersDemand.size();
-    }
-
-    public boolean isChargeStation(Integer id){
-        return chargeStations.contains(id);
-    }
-
-    public double getDistance(int id1, int id2){
-        Double[] coordinatesFirstPoint = getCoordinates(id1);
-        Double[] coordinatesSecondPoint = getCoordinates(id2);
-        return Math.sqrt(Math.pow(coordinatesFirstPoint[0] - coordinatesSecondPoint[0], 2) + Math.pow(coordinatesFirstPoint[1] - coordinatesSecondPoint[1], 2));
-    }
-
-    public int getNumberOfChargeStations() {
-        return chargeStations.size();
-    }
-
 }

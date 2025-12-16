@@ -15,11 +15,18 @@ public class AlgorithmGeneralTest {
     private static Map<String, Double> expectedQuality = new HashMap<>();
 
     private static void fillMap(){
-        expectedQuality.put("instancia_00.txt", 245.7);
-        expectedQuality.put("instancia_01.txt", 484.41);
-        expectedQuality.put("instancia_03.txt", 807.04);
-        expectedQuality.put("instancia_05.txt", 1122.45);
-        expectedQuality.put("instancia_07.txt", 2349.78);
+        expectedQuality.put("instancia1.txt", 7038.0);
+        expectedQuality.put("instancia4.txt", 8003.0);
+        expectedQuality.put("instancia7.txt", 6590.0);
+        expectedQuality.put("instancia8.txt", 8366.0);
+        expectedQuality.put("instancia10.txt", 141.0);
+        expectedQuality.put("instancia16.txt", 1531.0);
+        expectedQuality.put("instancia20.txt", 2264.0);
+        expectedQuality.put("instancia23.txt", 2760.0);
+        expectedQuality.put("instancia24.txt", 2599.0);
+        expectedQuality.put("instancia28.txt", 3434.0);
+        expectedQuality.put("instancia30.txt", 5736.0);
+        expectedQuality.put("instancia31.txt", 5754.0);
     }
 
     public static void generalTest(String instancePath, Algorithm algorithm, long maxTimePerInstance) {
@@ -35,31 +42,23 @@ public class AlgorithmGeneralTest {
                 Assertions.assertTrue(Evaluator.isFeasible(solution, instance), "La solución no es factible");
                 double score = Evaluator.evaluate(solution, instance);
                 System.out.println("Para la instancia " + fileEntry.getName() +
-                        " el score del algoritmo " + algorithm + " es " + score);
-                StringBuilder sb = new StringBuilder();
-                sb.append("La solución es: \n");
-                for (int i = 0; i < solution.routes().length; i++) {
-                    sb.append("\tRuta del vehículo " + i + ": ");
-                    for (int j = 0; j < solution.routes()[i].size() - 1; j++) {
-                        sb.append(solution.routes()[i].get(j) + " -> ");
-                    }
-                    sb.append(solution.routes()[i].getLast() + "\n");
-                }
-                System.out.println(sb);
+                        ", la calidad de la solución generada por el algoritmo "
+                        + algorithm.toString() + " es " + score);
                 Assertions.assertTrue(
-                        score <= expectedQuality.getOrDefault(fileEntry.getName(), Double.MAX_VALUE),
-                        "La calidad de la solución no es suficiente: " + score + " vs " + expectedQuality.getOrDefault(fileEntry.getName(), Double.MAX_VALUE));
+                        score >= expectedQuality.getOrDefault(fileEntry.getName(), 0.0),
+                        "La calidad  de la solución es menor que la esperada para la instancia "
+                                + fileEntry.getName() + ". Obtenida: " + score
+                                + ", esperada: " + expectedQuality.getOrDefault(fileEntry.getName(), 0.0));
             }
             Duration elapsedTime = Duration.between(instant, Instant.now());
-            Assertions.assertTrue(elapsedTime.getSeconds() < (maxTimePerInstance * numberOfInstances),
-                    "El algoritmo ha tardado más de 60 segundos de media: " + elapsedTime.getSeconds() + " vs " + (maxTimePerInstance * numberOfInstances));
+            Assertions.assertTrue(elapsedTime.getSeconds() <= (maxTimePerInstance * numberOfInstances),
+                    "El algoritmo ha tardado más de un minuto de media");
         }
         catch (UnsupportedOperationException e) {
             Assertions.fail(algorithm.toString() + " no está implementado");
         }
         catch (Exception e) {
-            System.out.println("Error en la ejecución del algoritmo: " + e.getMessage());
-            e.printStackTrace();
+            Assertions.fail("Error en la ejecución del algoritmo");
         }
     }
 }

@@ -3,74 +3,37 @@ package es.urjc.grafo.ABII.Model;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Clase utilitaria para evaluar soluciones del problema.
+ */
 public class Evaluator {
 
-    public static double evaluate(Solution solution, Instance instance) {
-        double score = 0;
-        for (int i = 0; i < solution.routes().length; i++) {
-            for (int j = 1; j < solution.routes()[i].size(); j++) {
-                score += instance.getDistance(solution.routes()[i].get(j-1), solution.routes()[i].get(j));
-            }
-        }
-        return score;
+    /**
+     * Evalúa una solución para el problema.
+     * La solución es una secuencia de tótems (índices), y la instancia contiene la matriz de tiempos de procesamiento.
+     * @param solution La solución a evaluar (secuencia de tótems).
+     * @param instance La instancia con los tiempos de procesamiento.
+     * @return Valor de la función objetivo.
+     */
+    public static int evaluate(Solution solution, Instance instance) {
+        // TODO: Implementar el cálculo de la función objetivo.
+        throw new UnsupportedOperationException("Método no implementado aún.");
     }
 
+    /**
+     * Verifica si la solución válida
+     * @param solution La solución a verificar.
+     * @param instance La instancia.
+     * @return true si la solución es factible, false en caso contrario.
+     */
     public static boolean isFeasible(Solution solution, Instance instance) {
-        if (solution.routes().length != instance.getNumberOfVehicles()) {
-            return false;
+        int n = instance.getNumberOfTotems();
+        int[] sequence = solution.sequence();
+        if (sequence == null || sequence.length != n) return false;
+        Set<Integer> seen = new HashSet<>();
+        for (int t : sequence) {
+            if (t < 0 || t >= n || !seen.add(t)) return false;
         }
-        // Each client is visited only once
-        Set<Integer> visitedCustomers = new HashSet<>(instance.getNumberOfCustomers());
-        for (int i = 0; i < solution.routes().length; i++) {
-            for (int j = 0; j < solution.routes()[i].size(); j++) {
-                int client = solution.routes()[i].get(j);
-                if (client != 1 && !instance.isChargeStation(client)) {
-                    if (visitedCustomers.contains(client)) {
-                        return false;
-                    }
-                    visitedCustomers.add(client);
-                }
-            }
-        }
-
-        // Each client is visited
-        if (visitedCustomers.size() != instance.getNumberOfCustomers() - 1) return false;
-
-        // Routes start and end at base
-        for (int i = 0; i < solution.routes().length; i++) {
-            if (solution.routes()[i].getFirst() != 1 || solution.routes()[i].getLast() != 1) {
-                return false;
-            }
-        }
-
-        // For each route, total demand does not exceed capacity of vehicles
-        for (int i = 0; i < solution.routes().length; i++) {
-            double totalDemand = 0;
-            for (int j = 0; j < solution.routes()[i].size(); j++) {
-                totalDemand += instance.isChargeStation(solution.routes()[i].get(j)) ? 0 : instance.getDemand(solution.routes()[i].get(j));
-            }
-            if (totalDemand > instance.getCarryingCapacity()) {
-                return false;
-            }
-        }
-
-        // Battery is never consumed completely
-        for (int i = 0; i < solution.routes().length; i++) {
-            double battery = instance.getBatteryCapacity();
-            for (int j = 0; j < solution.routes()[i].size(); j++) {
-                int client = solution.routes()[i].get(j);
-                if (client == 1 || instance.isChargeStation(client)) {
-                    battery = instance.getBatteryCapacity();
-                }
-                else {
-                    battery -= instance.getH() * instance.getDistance(solution.routes()[i].get(j-1), client);
-                }
-                if (battery < 0) {
-                    return false;
-                }
-            }
-        }
-
         return true;
     }
 
