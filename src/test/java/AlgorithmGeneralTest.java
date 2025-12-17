@@ -35,20 +35,32 @@ public class AlgorithmGeneralTest {
             File folder = new File(instancePath);
             long numberOfInstances = 0;
             Instant instant = Instant.now();
-            for (File fileEntry : folder.listFiles()) {
-                numberOfInstances++;
-                Instance instance = new Instance(instancePath + File.separator + fileEntry.getName());
-                Solution solution = algorithm.run(instance);
-                Assertions.assertTrue(Evaluator.isFeasible(solution, instance), "La solución no es factible");
-                double score = Evaluator.evaluate(solution, instance);
-                System.out.println("Para la instancia " + fileEntry.getName() +
-                        ", la calidad de la solución generada por el algoritmo "
-                        + algorithm.toString() + " es " + score);
-                Assertions.assertTrue(
-                        score >= expectedQuality.getOrDefault(fileEntry.getName(), 0.0),
-                        "La calidad  de la solución es menor que la esperada para la instancia "
-                                + fileEntry.getName() + ". Obtenida: " + score
-                                + ", esperada: " + expectedQuality.getOrDefault(fileEntry.getName(), 0.0));
+            File[] entries = folder.listFiles();
+            if (entries != null) {
+                for (File fileEntry : entries) {
+                    // Only process regular files with .txt extension (case-insensitive)
+                    if (!fileEntry.isFile()) {
+                        continue;
+                    }
+                    String name = fileEntry.getName();
+                    if (!name.toLowerCase().endsWith(".txt")) {
+                        continue;
+                    }
+
+                    numberOfInstances++;
+                    Instance instance = new Instance(instancePath + File.separator + fileEntry.getName());
+                    Solution solution = algorithm.run(instance);
+                    Assertions.assertTrue(Evaluator.isFeasible(solution, instance), "La solución no es factible");
+                    double score = Evaluator.evaluate(solution, instance);
+                    System.out.println("Para la instancia " + fileEntry.getName() +
+                            ", la calidad de la solución generada por el algoritmo "
+                            + algorithm.toString() + " es " + score);
+                    Assertions.assertTrue(
+                            score <= expectedQuality.getOrDefault(fileEntry.getName(), Double.MAX_VALUE),
+                            "La calidad  de la solución es mayor que la esperada para la instancia "
+                                    + fileEntry.getName() + ". Obtenida: " + score
+                                    + ", esperada: " + expectedQuality.getOrDefault(fileEntry.getName(), Double.MAX_VALUE));
+                }
             }
             Duration elapsedTime = Duration.between(instant, Instant.now());
             Assertions.assertTrue(elapsedTime.getSeconds() <= (maxTimePerInstance * numberOfInstances),
