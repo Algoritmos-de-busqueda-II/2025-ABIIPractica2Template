@@ -15,18 +15,18 @@ public class AlgorithmGeneralTest {
     private static Map<String, Double> expectedQuality = new HashMap<>();
 
     private static void fillMap(){
-        expectedQuality.put("instancia1.txt", 7038.0);
-        expectedQuality.put("instancia4.txt", 8003.0);
-        expectedQuality.put("instancia7.txt", 6590.0);
-        expectedQuality.put("instancia8.txt", 8366.0);
-        expectedQuality.put("instancia10.txt", 141.0);
-        expectedQuality.put("instancia16.txt", 1531.0);
-        expectedQuality.put("instancia20.txt", 2264.0);
-        expectedQuality.put("instancia23.txt", 2760.0);
-        expectedQuality.put("instancia24.txt", 2599.0);
-        expectedQuality.put("instancia28.txt", 3434.0);
-        expectedQuality.put("instancia30.txt", 5736.0);
-        expectedQuality.put("instancia31.txt", 5754.0);
+        expectedQuality.put("instancia2.txt", 7166.0);
+        expectedQuality.put("instancia5.txt", 7720.0);
+        expectedQuality.put("instancia6.txt", 8505.0);
+        expectedQuality.put("instancia12.txt", 1140.0);
+        expectedQuality.put("instancia14.txt", 1621.0);
+        expectedQuality.put("instancia17.txt", 2049.0);
+        expectedQuality.put("instancia18.txt", 2032.0);
+        expectedQuality.put("instancia21.txt", 2189.0);
+        expectedQuality.put("instancia22.txt", 2181.0);
+        expectedQuality.put("instancia26.txt", 3391.0);
+        expectedQuality.put("instancia27.txt", 3386.0);
+        expectedQuality.put("instancia29.txt", 5673.0);
     }
 
     public static void generalTest(String instancePath, Algorithm algorithm, long maxTimePerInstance) {
