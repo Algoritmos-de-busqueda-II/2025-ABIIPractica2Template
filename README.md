@@ -14,6 +14,7 @@ Los estudiantes deben implementar los algoritmos necesarios para encontrar soluc
 La propuesta algorítmica estará basada en una metodología metaheurística. En particular, el alumno puede escoger entre
 las metodologías vistas en clase pertenecientes a los bloques III y IV de la asignatura: algoritmos de enjambre y algoritmos 
 evolutivos.
+
 ---
 
 **Recomendación:**
