@@ -2,7 +2,7 @@
 
 > **Material docente en abierto de la Universidad Rey Juan Carlos**
 >
-> - **Asignatura:** Algoritmos de Búsqueda II — Grado en Inteligencia Artificial (URJC), curso 2026-2027
+> - **Asignatura:** Algoritmos de Búsqueda II - Grado en Inteligencia Artificial (URJC), curso 2026-2027
 > - **Autores:** Sergio Cavero Díaz, José Manuel Colmenar Verdugo, Eduardo García Pardo, Javier Yuste Moure
 > - **Fecha:** diciembre de 2026
 > - **Depósito:** BURJC Digital, https://hdl.handle.net/10115/544177 , y Software Heritage
